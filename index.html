@@ -2080,6 +2080,7 @@ html, body { touch-action: pan-x pan-y; }
 </style>
 </head>
 <body>
+
 <header class="topbar" id="topbar" hidden>
   <button class="logo" id="homeBtn" aria-label="ホームへ">BON!<span>CASINO party</span></button>
   <div class="top-right">
@@ -9179,10 +9180,22 @@ const Room = (() => {
   const online = p => p && !p.left && Date.now() - (p.seen || 0) < STALE + 5000;
   const lobbyMembers = () => Object.entries(players).filter(([, p]) => !p.left).sort((a, b) => (a[1].joinedAt || 0) - (b[1].joinedAt || 0)).map(([uid]) => uid);
   const nameOf = uid => (room && room.names && room.names[uid] && room.names[uid].name) || (players[uid] && players[uid].name) || '？';
-  const iconOf = uid => (room && room.names && room.names[uid]) || players[uid] || {};
+  // アイコン未設定の人（ゲストなど）は、ルーム内でかぶらない背景色にする（全員の端末で同じ色になるよう uid から決める）
+  const hashOf = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  const tintOf = uid => {
+    const ids = [...new Set([...((room && room.order) || []), ...Object.keys(players)])].filter(u => !((room && room.names && room.names[u]) || players[u] || {}).icon);
+    const used = new Set(); let mine = hashOf(uid) % App.TINTS;
+    for (const u of ids) {
+      let t = hashOf(u) % App.TINTS;
+      for (let i = 0; used.has(t) && i < App.TINTS; i++) t = (t + 1) % App.TINTS;
+      used.add(t); if (u === uid) mine = t;
+    }
+    return mine;
+  };
+  const iconOf = uid => { const p = (room && room.names && room.names[uid]) || players[uid] || {}; return p.icon ? p : { ...p, tint: tintOf(uid) }; };
   const left = uid => !players[uid] || players[uid].left;
   // アイコン（押すとその人のプロフィール）
-  const ava = (uid, size, p) => `<span class="prof-link" data-prof="${esc(uid)}" role="button" aria-label="${esc(nameOf(uid))}のプロフィール">${App.avatar(p || iconOf(uid), size)}</span>`;
+  const ava = (uid, size, p) => `<span class="prof-link" data-prof="${esc(uid)}" role="button" aria-label="${esc(nameOf(uid))}のプロフィール">${App.avatar(p ? (p.icon ? p : { ...p, tint: tintOf(uid) }) : iconOf(uid), size)}</span>`;
   const penOf = uid => (room.pen && room.pen[uid]) || 0;
   const scoreOf = uid => (room.money[uid] || 0) - penOf(uid) * room.startMoney;
   const goal = () => room.startMoney * GOAL_X;
@@ -10600,7 +10613,8 @@ const Room = (() => {
         el.querySelector('#pkMyName').textContent = res.folded[me] ? (canWatch ? 'フォールドしました　👁 ほかの人のアイコンを押すと、その人の手札を見られます' : 'フォールドしました') : nm;
       } else { mineEl.innerHTML = ''; el.querySelector('#pkMyName').textContent = '観戦中'; }
       el.querySelector('#pkSay').innerHTML = res.over ? (res.pots && res.pots.length ? res.pots.map((p, i) => `${i ? 'サイドポット' : 'メインポット'} ${fmt(p.amt)} → ${p.winners.map(u => esc(nameOf(u))).join('・')}`).join('<br>') : `${[...winners].map(u => esc(nameOf(u))).join('・')} の勝ち（ほかが全員フォールド）`) : { pre: 'プリフロップ', flop: 'フロップ', turn: 'ターン', river: 'リバー', show: 'ショーダウン' }[res.street];
-      if (rd.done && ctxRef) setTimeout(() => ctxRef && ctxRef.setShown(), 1200);
+      // 結果表示は「このハンド」が終わったときだけ。待っているあいだに次のハンドが始まっていたら出さない
+      if (rd.done && ctxRef) setTimeout(() => { if (ctxRef && room && room.round && room.round.done && room.gid + ':' + room.round.no === k) ctxRef.setShown(); }, 1200);
     }
 
     return {
@@ -10778,7 +10792,7 @@ const Room = (() => {
     const stepCtx = {
       refresh: () => { if (v && room) { seats(); controls(); } },
       setShown: () => {
-        if (!v || v.shown) return;
+        if (!v || v.shown || !room || !room.round || !room.round.done) return;   // まだ終わっていないラウンドに結果を出さない
         v.shown = true; table(); seats(); controls(); roundDone(room.round);
         const pay = room.round.pays && room.round.pays[me];
         if (pay) Fx.outcome({ net: pay.net, staked: pay.staked });
@@ -10991,11 +11005,15 @@ const App = (() => {
   ];
 
   // ---------- 共通パーツ ----------
+  // アイコン未設定のときの背景色（ルームで同じ名前の人を見分けられるように）
+  const TINT = [['#f3c44b', '#b88a1c', '#3b2800'], ['#ff5fae', '#b0186a', '#fff'], ['#3fd0ff', '#1066b8', '#fff'], ['#7ee86a', '#2a8a2a', '#0d2a0a'],
+    ['#b88cff', '#5a2bd6', '#fff'], ['#ff9a4a', '#c24a00', '#2a1000'], ['#45f0c8', '#0e8a74', '#052a22'], ['#ff6b6b', '#b01f2c', '#fff']];
   function avatar(p, size = 44) {
     const style = `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.45)}px`;
+    const t = Number.isInteger(p.tint) ? TINT[p.tint % TINT.length] : null;
     return p.icon
       ? `<img class="avatar" src="${p.icon}" alt="" style="${style}">`
-      : `<span class="avatar" style="${style}">${esc((p.name || '?').slice(0, 1))}</span>`;
+      : `<span class="avatar" style="${style}${t ? `;background:linear-gradient(135deg,${t[0]},${t[1]});color:${t[2]}` : ''}">${esc((p.name || '?').slice(0, 1))}</span>`;
   }
 
   // key が前と同じなら（同じ画面の描き直し）スクロール位置をそのままにする
@@ -11802,10 +11820,11 @@ const App = (() => {
   boot();
   Cloud.init();
 
-  return { toast, menu, solo, screen, avatar, esc, ask, loginBox, copy, room, profile, refresh: () => { if (current) current(); } };
+  return { toast, menu, solo, screen, avatar, TINTS: TINT.length, esc, ask, loginBox, copy, room, profile, refresh: () => { if (current) current(); } };
 })();
 
 </script>
 <script type="module" src="/bugreport.js?game=BON&button=0"></script>
+
 </body>
 </html>
