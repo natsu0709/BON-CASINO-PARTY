@@ -2077,6 +2077,310 @@ html, body { touch-action: pan-x pan-y; }
 .fb-stars small { white-space: nowrap; }
 @media (max-width: 360px) { .fb-stars button { font-size: 24px; padding: 2px 1px; } }
 
+
+/* =====================================================================
+   スマホ（縦向き）：どの画面もスクロールなしで1画面に収める
+   - body.fit のとき、ページ全体の高さを画面の高さに固定する
+   - 各画面の「主役」（台・テーブル・盤）= .fit-stage が残りの高さを使う
+   - 主役の中身が入りきらないときは、JS が主役ごと縮小（zoom）してぴったり収める
+   ===================================================================== */
+body.fit { height: var(--vh, 100dvh); min-height: 0; overflow: hidden; display: flex; flex-direction: column; overscroll-behavior: none; }
+body.fit .topbar { position: relative; top: 0; flex: none; padding-block: 7px; }
+body.fit .logo { font-size: 22px; }
+body.fit .wallet { font-size: 16px; padding: 4px 12px 4px 4px; }
+body.fit .wallet .coin { width: 24px; height: 24px; }
+body.fit .music-btn { width: 34px; height: 34px; }
+body.fit #app { flex: 1 1 0; min-height: 0; width: 100%; display: flex; flex-direction: column; overflow: hidden;
+  padding-top: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); }
+body.fit #app > * { flex: none; }
+body.fit #app .fit-path { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+body.fit #app .fit-path > * { flex: none; }
+body.fit #app .fit-stage { flex: 1 1 0; min-height: 0; }
+body.fit #app .fit-stage > * { flex-shrink: 0; }
+body.fit #app .fit-stage.fit-zoomed { align-self: center; margin-inline: auto; max-width: none; }
+/* どうしても入らない画面だけは、中身をスクロールできるようにする（切れて見えなくなるよりよい） */
+body.fit #app.fit-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+body.fit #app .fit-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* タイトル画面 */
+body.fit main.title-screen { min-height: 0; height: 100%; }
+
+/* 見出し・操作まわりを詰める */
+body.fit .game-head, body.fit .page-head { margin-bottom: 6px; min-height: 34px; }
+body.fit .game-head h2, body.fit .page-head h2 { font-size: 16px; }
+body.fit .back-btn { padding: 6px 0; font-size: 13px; }
+body.fit .controls { min-height: 0; margin-top: 8px; }
+body.fit .bet-amount { margin: 0 0 4px; }
+body.fit .bet-amount b { font-size: 20px; }
+body.fit .bet-row { zoom: .86; }
+body.fit .action-row { margin-top: 8px; gap: 8px; }
+body.fit .action-row .btn, body.fit .controls .btn { padding-block: 11px; }
+body.fit .action-row.four { grid-template-columns: repeat(4, 1fr); }
+body.fit .action-row.four .btn { padding-inline: 4px; font-size: 13px; }
+body.fit .dealing { padding-top: 12px; }
+
+/* --- ブラックジャック・バカラ・チンチロ：台を残りの高さに、操作欄は高さを一定に（台の大きさがコロコロ変わらないように） --- */
+body.fit .table { min-height: 0; padding: 10px 10px 18px; gap: 6px; }
+body.fit .zone.dealer { margin-top: 18px; }
+body.fit .zone.player { min-height: calc(var(--ch) + 118px); }
+body.fit .felt-print { padding-block: 0; }
+body.fit #app > .controls { min-height: 132px; display: flex; flex-direction: column; justify-content: flex-end; }
+body.fit #app > .controls > .dealing { margin: auto 0; padding: 0; }
+body.fit .table.bac { padding: 12px 8px 14px; gap: 8px; }
+body.fit .bc-hands { margin-top: 56px; }
+body.fit .cc-table { padding: 10px 12px 12px; gap: 6px; }
+body.fit .cc-roll { position: static; width: 100%; margin: 0; padding: 15px; }
+body.fit .cc-rules { display: none; }
+
+/* --- パチンコ・パチスロ：台を残りの高さに。説明文は「遊び方」にあるので隠す --- */
+body.fit .pc-controls { margin-top: 8px; }
+body.fit .pc-controls .rt-hint { display: none; }
+body.fit .pc-rate-switch { margin-bottom: 6px; }
+body.fit .pc-rate-switch button { padding: 7px 4px; font-size: 13px; }
+body.fit .pc-handle { font-size: 11px; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; }
+body.fit .pc-handle > span:first-child { grid-row: 1 / span 2; }
+body.fit .pc-scale { font-size: 10px; }
+body.fit .pc-controls .btn small { font-size: 9px; }
+body.fit .pc-controls .action-row .btn { font-size: 13px; padding-inline: 4px; }
+body.fit .pc-handle input { margin: 4px 0 0; }
+body.fit .pc-controls .action-row { margin-top: 6px; }
+body.fit .pc-controls .action-row .btn { padding-block: 9px; }
+/* レート・テーブル選び */
+body.fit .pc-rate-hero, body.fit .pk-hero { margin: 0 0 8px; }
+body.fit .pc-rate-hero b { font-size: 28px; }
+body.fit .pk-hero b { font-size: 26px; }
+body.fit #app > .rt-hint { margin: 6px 0 0; font-size: 11px; }
+
+/* --- ルーレット：ベット中は盤を小さめに、スピン中は賭け表を隠して盤を大きく --- */
+body.fit .rt-wheel-box { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 34px 0 2px; container-type: size; }
+body.fit .rt-wheel { width: max(72px, min(100cqw - 16px, 100cqh - 38px)); flex: none; }
+body.fit .rt-pointer { top: 26px; }
+body.fit .rt-jackpot { top: -2px; }
+body.fit .rt-jackpot span { font-size: 18px; }
+body.fit .rt-history { min-height: 26px; flex-wrap: nowrap; overflow: hidden; max-width: 100%; }
+body.fit .rt-zoombar { margin: 2px 0 4px; justify-content: flex-end; }
+body.fit .rt-zoombar span { font-size: 11px; margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.fit .rt-zoombar .btn { padding: 6px 12px; font-size: 12px; }
+body.fit .rt-board { grid-template-rows: repeat(3, 40px) 32px 32px; padding: 6px; border-width: 6px; }
+body.fit .rt-controls { margin-top: 8px; }
+body.fit .rt-controls .rt-hint, body.fit .rt-controls .rt-bonus { display: none; }
+body.fit #app:has(> .rt-controls > .dealing) > :is(.rt-zoombar, .rt-board-wrap) { display: none; }
+body.fit #app:has(> .rt-controls > .dealing) .rt-wheel-box { padding-top: 44px; }
+body.fit #app:has(> .rt-controls > .dealing) .rt-pointer { top: 36px; }
+body.fit #app:has(> .rt-controls > .dealing) .rt-jackpot { top: 4px; }
+body.fit #app:has(> .rt-controls > .dealing) .rt-jackpot span { font-size: 22px; }
+
+/* --- 競馬：レース映像を残りの高さに。馬の一覧は2列で全頭が見えるように --- */
+body.fit .kb-race { display: none; }
+body.fit .kb-stage { display: flex; flex-direction: column; border-radius: 12px; background: #0b1016; }
+body.fit .kb-canvas { flex: 1 1 0; min-height: 0; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; background: #0b1016; }
+body.fit .kb-cams, body.fit .kb-call { flex: none; }
+body.fit .kb-call { min-height: 34px; padding: 6px 10px; font-size: 12px; }
+body.fit .kb-cams { padding: 4px; }
+body.fit .kb-cams button { padding-block: 5px; }
+body.fit .kb-tabs { margin-top: 8px; }
+body.fit .kb-tabs button { padding: 7px; font-size: 13px; }
+body.fit #app > .rt-hint { margin: 4px 0 !important; font-size: 11px; line-height: 1.35; }
+body.fit .kb-list { grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+body.fit .kb-row { grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px; padding: 6px 7px 6px 6px; border-radius: 10px; min-height: 42px; }
+body.fit .kb-row .kb-empty { display: none; }
+body.fit .kb-row > .pchip, body.fit .kb-row > .kb-place { position: absolute; right: -3px; top: -7px; z-index: 2; }
+body.fit .kb-row > .kb-place { background: #1b1406; border: 1px solid rgba(243,196,75,.6); border-radius: 999px; padding: 1px 6px; color: var(--gold); line-height: 1.2; text-align: center; }
+body.fit .kb-row > .kb-place small { display: inline; margin-left: 3px; }
+body.fit .kb-row .kb-no { width: 24px; height: 24px; font-size: 13px; margin-right: 0; }
+body.fit .kb-name b { font-size: 12px; letter-spacing: -.03em; }
+body.fit .kb-name small { display: none; }
+body.fit .kb-odds { font-size: 14px; }
+body.fit .kb-odds small { font-size: 9px; margin-left: 1px; }
+body.fit .kb-row .pchip { width: 24px; height: 24px; font-size: 8px; }
+body.fit .kb-place { font-size: 12px; }
+body.fit .kb-place small { font-size: 8px; }
+body.fit .kb-bets { display: flex; gap: 6px; margin: 6px 0; padding: 6px 8px; overflow-x: auto; white-space: nowrap; font-size: 11px; scrollbar-width: none; }
+body.fit .kb-bets::-webkit-scrollbar { display: none; }
+body.fit .kb-bets li { display: inline-flex; gap: 4px; flex: none; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.06); }
+body.fit .kb-bets li.empty { background: none; padding: 2px 0; }
+
+/* --- 設定：タブで分ける --- */
+.set-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 10px; }
+.set-tabs button { font-size: 13px; padding: 9px 4px; white-space: nowrap; }
+.set-panel > .sheet + .sheet { margin-top: 10px; }
+.set-music .bgm-list { grid-template-columns: 1fr 1fr; }
+.set-music .bgm-opt small { display: none; }
+body.fit .set-panel .sheet { padding: 14px; }
+body.fit .set-panel .field { margin-bottom: 10px; }
+
+/* --- ルーム：ロビー・ゲーム選択・合間・最終結果 --- */
+body.fit .room-code-box { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; text-align: left; padding: 10px 14px; }
+body.fit .room-code { font-size: 28px; margin: 0; letter-spacing: .12em; }
+body.fit .room-code-box .btn { padding: 8px 12px; font-size: 13px; }
+body.fit #app > .sheet { padding: 12px 14px; }
+body.fit #app > .sheet + .sheet, body.fit #app > .sheet + .btn, body.fit #app > .sheet + .notice, body.fit #app > .notice + .sheet { margin-top: 8px; }
+body.fit #app > .sheet h3 { font-size: 15px; margin-bottom: 6px; }
+body.fit #app .sheet .hint { font-size: 10.5px; line-height: 1.45; margin: 6px 0 0; }
+body.fit .member-list { grid-template-columns: 1fr 1fr; gap: 5px; }
+body.fit .member-list li { padding: 5px 8px; gap: 6px; min-width: 0; }
+body.fit .member-list .avatar { width: 30px !important; height: 30px !important; font-size: 14px !important; }
+body.fit .member-list .m-name { font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+body.fit .member-list .m-name small { display: none; }
+body.fit .member-list .m-tag { font-size: 10px; padding: 1px 5px; }
+body.fit #app .text-btn { padding: 6px 0; margin: 4px auto 0; font-size: 12px; }
+body.fit #app > .notice { padding: 8px 12px; font-size: 12px; }
+body.fit .room-sec-title { font-size: 14px; }
+body.fit .room-rank { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0 8px; }
+body.fit .room-rank li { padding: 5px 7px; gap: 5px; min-width: 0; }
+body.fit .room-rank .rank-no { font-size: 13px; min-width: 16px; width: auto; }
+body.fit .room-rank .avatar { width: 26px !important; height: 26px !important; font-size: 12px !important; }
+body.fit .room-rank .rank-name { font-size: 12px; }
+body.fit .room-rank .rk-sub { font-size: 9.5px; }
+body.fit .room-rank .rk-sub .pen { display: block; }
+body.fit .room-rank .rank-val { font-size: 12px; }
+body.fit .room-games button { padding: 6px 4px; }
+body.fit .room-games button i { font-size: 18px; }
+body.fit #app .sheet .field { margin-bottom: 8px; }
+body.fit #app .sheet .field > label { font-size: 12px; margin-bottom: 4px; }
+body.fit #app .sheet .seg button { padding: 7px 6px; font-size: 12px; }
+body.fit .room-end-head { margin-bottom: 4px; }
+/* 最終結果：2位以下は2列に */
+body.fit .fin { padding-bottom: 0; }
+body.fit .fin-title span { font-size: 42px; }
+body.fit .fin-title span + span { font-size: 30px; }
+body.fit .fin-reason { margin: 4px 0 6px; font-size: 12px; }
+body.fit .fin-champ { margin: 4px auto; padding: 16px 12px 14px; }
+body.fit .fin-ava .avatar { width: 92px !important; height: 92px !important; font-size: 40px !important; }
+body.fit .fin-list { margin-top: 8px; text-align: left; }
+body.fit .fin-btns { margin-top: 8px; }
+
+/* --- ルームのゲーム中：席を小さく、操作欄の説明文は隠す --- */
+body.fit .rm-head { margin: 0 0 4px; }
+body.fit .rm-seats { gap: 4px; margin-bottom: 6px; }
+body.fit .rm-seat { grid-template-columns: 24px 1fr; padding: 4px 6px; column-gap: 5px; row-gap: 0; min-height: 0; }
+body.fit .rm-seat .avatar { width: 24px !important; height: 24px !important; font-size: 11px !important; border-width: 1px; }
+body.fit .rm-seat b { font-size: 11px; line-height: 1.25; }
+body.fit .rm-seat .money { font-size: 11px; line-height: 1.25; }
+body.fit .rm-seat .st { font-size: 9.5px; line-height: 1.25; }
+body.fit .rm-seat .st.win, body.fit .rm-seat .st.lose { font-size: 10.5px; }
+body.fit .rm-seat .crown { font-size: 11px; top: -7px; }
+body.fit .rm-timer { height: 20px; margin-bottom: 6px; }
+body.fit .rm-timer b { font-size: 12px; }
+body.fit #rmControls { min-height: 0; margin-top: 6px; }
+body.fit #rmControls .rm-auto { display: none; }
+body.fit #rmControls .text-btn { margin-top: 2px; padding: 4px 0; }
+
+/* チャットボタンは、見出しの右の空き（「ルーム 123456」の右）に置いて、操作ボタンに重ねない */
+body.fit .chat-fab { top: calc(var(--app-top, 60px) + 6px); bottom: auto; right: max(14px, env(safe-area-inset-right)); width: 36px; height: 36px; font-size: 17px; }
+body.fit .chat-badge { top: -6px; right: -6px; min-width: 17px; height: 17px; font-size: 10px; line-height: 17px; }
+body.fit .chat-bubble { bottom: auto; top: 0; right: 44px; border-radius: 14px 4px 14px 14px; }
+/* ルームのゲーム中：さらに詰める */
+body.fit .rm-seat { grid-template-columns: 22px minmax(0, 1fr) auto; grid-template-rows: auto auto; padding: 3px 6px; }
+body.fit .rm-seat .avatar { width: 22px !important; height: 22px !important; }
+body.fit .rm-seat > .prof-link, body.fit .rm-seat > .avatar { grid-row: 1 / span 2; grid-column: 1; }
+body.fit .rm-seat b { grid-column: 2 / span 2; }
+body.fit .rm-seat .money { grid-column: 2; }
+body.fit .rm-seat .st { grid-column: 3; grid-row: 2; justify-self: end; white-space: nowrap; }
+body.fit #rmControls .bet-amount { display: flex; align-items: baseline; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+body.fit #rmControls .bet-amount b { font-size: 18px; margin-left: 2px; }
+body.fit #rmControls .rm-limit { font-size: 11px; display: inline; margin: 0; }
+body.fit #rmControls .bet-row { zoom: .76; }
+body.fit #rmControls .action-row { margin-top: 6px; }
+body.fit #rmControls .action-row .btn { padding-block: 9px; font-size: 12.5px; }
+body.fit .rm-timer { height: 16px; margin-bottom: 4px; }
+body.fit .rm-timer b { font-size: 11px; }
+
+/* --- ルームのルーレット・チンチロも、盤や丼を残りの高さに合わせる --- */
+body.fit #rmTable.rm-roulette { display: flex; flex-direction: column; }
+body.fit .rm-roulette > .rt-wheel-box { flex: 1 1 0; min-height: 118px; padding-top: 10px; }
+body.fit .rm-roulette .rt-pointer { top: 2px; }
+body.fit .cc-table { display: flex; flex-direction: column; }
+body.fit .cc-table > * { flex: none; }
+body.fit .cc-table > .cc-bowl-box { flex: 1 1 0; min-height: 96px; container-type: size; display: grid; place-items: center; }
+body.fit .cc-table .cc-bowl { width: min(100cqw, 100cqh, 300px); }
+body.fit #rmTable.rm-cc { display: flex; flex-direction: column; }
+body.fit .rm-cc > .cc-table { flex: 1 1 0; min-height: 0; }
+/* ゲーム選択：ルールの説明はロビーで見せているので、ここでは省く */
+body.fit .sheet:has(.room-games) > p.hint { display: none; }
+
+/* --- バカラ：賭けマスを少し低く --- */
+body.fit .bc-spot { min-height: 54px; padding: 8px 6px; }
+body.fit .bc-row.small .bc-spot { min-height: 42px; padding: 5px 4px; }
+body.fit .table.bac .felt-print .rule { display: none; }
+body.fit #rmTable.bac .bc-hands { margin-top: 40px; }
+
+/* --- 背の低い画面（iPhone SE や、Safari のバーが出ているとき）は、もう一段詰める --- */
+@media (max-height: 600px) {
+  body.fit .topbar { padding-block: 4px; }
+  body.fit .logo { font-size: 19px; }
+  body.fit .wallet { font-size: 14px; }
+  body.fit #app { padding-top: 5px; }
+  body.fit .game-head, body.fit .page-head { min-height: 30px; margin-bottom: 3px; }
+  body.fit .bet-row { zoom: .74; }
+  body.fit .bet-amount b { font-size: 17px; }
+  body.fit .action-row { margin-top: 5px; }
+  body.fit .action-row .btn, body.fit .controls .btn { padding-block: 8px; }
+  body.fit #app > .controls { min-height: 108px; }
+  body.fit .rt-board { grid-template-rows: repeat(3, 33px) 27px 27px; }
+  body.fit .rt-zoombar { margin: 0 0 3px; }
+  body.fit .kb-tabs { margin-top: 5px; }
+  body.fit .kb-tabs button { padding: 5px; }
+  body.fit .kb-list { gap: 4px; margin-top: 4px; }
+  body.fit .kb-row { min-height: 36px; padding: 4px 6px; }
+  body.fit .kb-bets { margin: 4px 0; padding: 4px 8px; }
+  body.fit .pc-rate-switch button { padding: 5px 4px; }
+  body.fit .pc-controls .action-row .btn { padding-block: 7px; }
+  body.fit .menu-btn { min-height: 84px; padding: 10px; }
+  body.fit .menu-btn.big { min-height: 88px; }
+  body.fit .me-card { padding: 8px 12px; }
+  body.fit #rmControls .bet-row { zoom: .68; }
+  body.fit .rm-seats { margin-bottom: 4px; }
+}
+
+/* --- フレンド（プロフィール）：上を詰めて、フレンド一覧は残りの高さで（多いときだけ一覧の中でスクロール） --- */
+body.fit .sheet.profile { padding: 12px 14px; }
+body.fit .profile-top { gap: 12px; }
+body.fit .profile-top .avatar { width: 54px !important; height: 54px !important; font-size: 24px !important; }
+body.fit .profile-name b { font-size: 17px; }
+body.fit .profile-name small { margin-top: 2px; }
+body.fit .sheet.profile .titles { margin: 8px 0; }
+body.fit .sheet.profile .kv { grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+body.fit .sheet.profile .kv div { padding: 6px 7px; }
+body.fit .sheet.profile .kv dt { font-size: 9.5px; white-space: nowrap; }
+body.fit .sheet.profile .kv dd { font-size: 12px; white-space: nowrap; }
+body.fit .sheet.profile .room-stats h4 { margin: 0 0 4px; }
+body.fit .sheet.profile .btn { padding-block: 9px; }
+body.fit .friends-sheet { margin-top: 8px; }
+body.fit #app > .rank-list.fit-panel { margin-top: 8px; }
+
+body.fit #app .fit-stage.fit-overflow { overflow-y: auto; overscroll-behavior: contain; }
+/* ゲーム選択：設定は「見出し｜選択肢」の横並びに */
+body.fit .sheet:has(.room-games) .field:not(:first-of-type) { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); align-items: center; column-gap: 6px; }
+body.fit .sheet:has(.room-games) .field:not(:first-of-type) > label { margin: 0; line-height: 1.25; }
+@media (max-height: 600px) {
+  body.fit .room-rank .rk-sub { display: none; }
+  body.fit .room-rank li { padding-block: 4px; }
+  body.fit .room-games button { flex-direction: row; justify-content: center; gap: 4px; padding: 6px 2px; }
+  body.fit .room-games button i { font-size: 15px; }
+}
+
+/* 順位表（2列）は名前と点数だけに。持ち金は右の数字で分かる */
+body.fit .room-rank .rk-sub { display: none; }
+body.fit .room-rank .rk-sub:has(.pen) { display: block; font-size: 0; }
+body.fit .room-rank .rk-sub .pen { font-size: 9.5px; }
+/* 席：所持金と状態が重ならないように */
+body.fit .rm-seat .money { font-size: 10.5px; overflow: hidden; white-space: nowrap; }
+body.fit .rm-seat .st { font-size: 9px; letter-spacing: -.04em; margin-left: 3px; }
+
+/* 席：1行目＝名前と状態、2行目＝所持金 */
+body.fit .rm-seat b { grid-column: 2; grid-row: 1; }
+body.fit .rm-seat .st { grid-column: 3; grid-row: 1; }
+body.fit .rm-seat .money { grid-column: 2 / span 2; grid-row: 2; overflow: visible; }
+/* ロビー：マスターの印は王冠だけにして、名前を見やすく */
+body.fit .member-list .m-tag.host { font-size: 0; padding: 0 2px; background: none; border: 0; }
+body.fit .member-list .m-tag.host::before { content: "👑"; font-size: 13px; }
+
+/* 「考え中…」は狭い席では砂時計だけにして、名前を見せる */
+body.fit .rm-seat .st.think { font-size: 0; }
+body.fit .rm-seat .st.think::before { content: "⏳"; font-size: 10px; }
+body.fit .rm-seat .st.ok { font-size: 0; }
+body.fit .rm-seat .st.ok::before { content: "✓"; font-size: 12px; font-weight: 900; }
+
 </style>
 </head>
 <body>
@@ -2564,8 +2868,9 @@ const Cards = (() => {
     root.querySelectorAll('.card.new').forEach(el => {
       const inner = el.querySelector('.card-inner');
       const to = el.getBoundingClientRect();
-      const dx = from ? from.left + from.width / 2 - (to.left + to.width / 2) : 0;
-      const dy = from ? from.top + from.height / 2 - (to.top + to.height / 2) : -80;
+      const k = (el.offsetHeight && to.height / el.offsetHeight) || 1;   // 台が縮小表示（zoom）されているときの倍率
+      const dx = from ? (from.left + from.width / 2 - (to.left + to.width / 2)) / k : 0;
+      const dy = from ? (from.top + from.height / 2 - (to.top + to.height / 2)) / k : -80;
       const rest = getComputedStyle(el).transform;
       const base = rest === 'none' ? '' : rest;
       jobs.push(el.animate([
@@ -6237,11 +6542,11 @@ const Keiba = (() => {
     order.forEach((i, k) => { const r = list.querySelector(`.kb-row[data-i="${i}"] .kb-live`); if (r) r.textContent = k + 1; });
     if (key === liveKey) return;
     liveKey = key;
-    const rows = [...list.children], top = new Map(rows.map(r => [r, r.getBoundingClientRect().top]));
+    const rows = [...list.children], top = new Map(rows.map(r => { const b = r.getBoundingClientRect(); return [r, [b.left, b.top]]; }));
     order.forEach(i => { const r = list.querySelector(`.kb-row[data-i="${i}"]`); if (r) list.appendChild(r); });
     rows.forEach(r => {
-      const dy = top.get(r) - r.getBoundingClientRect().top;
-      if (Math.abs(dy) > 1 && r.animate) r.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      const b = r.getBoundingClientRect(), [x0, y0] = top.get(r), k = (r.offsetWidth && b.width / r.offsetWidth) || 1, dx = (x0 - b.left) / k, dy = (y0 - b.top) / k;
+      if ((Math.abs(dx) > 1 || Math.abs(dy) > 1) && r.animate) r.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.3,1)' });
     });
   }
 
@@ -10837,7 +11142,7 @@ const Room = (() => {
         let st = '';
         if (left(u)) st = '<em class="st out">退出</em>';
         else if (out) st = '<em class="st out">0 BON（次で復活）</em>';
-        else if (rd.phase === 'bet') st = b && b.done ? '<em class="st ok">✓ ベット</em>' : online(p) ? '<em class="st">考え中…</em>' : '<em class="st off">オフライン</em>';
+        else if (rd.phase === 'bet') st = b && b.done ? '<em class="st ok">✓ ベット</em>' : online(p) ? '<em class="st think">考え中…</em>' : '<em class="st off">オフライン</em>';
         else if (reveal) st = pay ? `<em class="st ${pay.net > 0 ? 'win' : pay.net < 0 ? 'lose' : ''}">${pay.net > 0 ? '+' : ''}${fmt(pay.net)}</em>` : '<em class="st off">不参加</em>';
         else st = pay ? `<em class="st">${fmt(pay.staked)}</em>` : '<em class="st off">不参加</em>';
         return `<div class="rm-seat ${u === me ? 'me' : ''} ${out ? 'out' : ''}">
@@ -11349,7 +11654,7 @@ const App = (() => {
         ${roomStats(d)}
         <button class="btn ghost" id="editBtn" style="width:100%">プロフィールを編集</button>
       </div>
-      <div class="sheet">
+      <div class="sheet fit-panel friends-sheet">
         <h3>フレンド一覧</h3>
         ${u ? `
         <div id="reqBox"></div>
@@ -11551,7 +11856,7 @@ const App = (() => {
           <button role="tab" data-t="now" class="${tab === 'now' ? 'on' : ''}">現在所持金</button>
           <button role="tab" data-t="max" class="${tab === 'max' ? 'on' : ''}">最大所持金</button>
         </div>
-        <ol class="rank-list">
+        <ol class="rank-list fit-panel">
           ${rows.map((r, i) => `
             <li class="${r.me ? 'me' : ''}" ${r.uid ? `data-uid="${r.uid}" role="button" tabindex="0"` : ''}>
               <span class="rank-no r${i + 1}">${i + 1}</span>
@@ -11639,16 +11944,19 @@ const App = (() => {
 
   const SHARE_URL = 'https://natsu0709.github.io/BON-CASINO-PARTY/';
   const SHARE_TEXT = 'スマホで遊べる無料のネオンカジノ「BON! CASINO party」🎰\n友達と最大6人で対戦できる！ #BONカジノ';
-  function settings() {
+  // 設定は「サウンド／アカウント／その他」のタブに分けて、1画面に収める
+  let settingsTab = 'sound';
+  function settings(tab) {
     track(settings); remember('settings');
+    if (['sound', 'account', 'other'].includes(tab)) settingsTab = tab;
     const st = Save.get().settings;
-    screen('設定', `
+    const TABS = [['sound', '🔊 サウンド'], ['account', '👤 アカウント'], ['other', '💬 その他']];
+    const panes = {
+      sound: `
       <div class="sheet">
-        <h3>サウンド</h3>
         <div class="field"><label for="bgm">BGM <span id="bgmVal">${st.bgm}</span></label>
           <input type="range" id="bgm" min="0" max="100" step="5" value="${st.bgm}">
         </div>
-        <div class="field"><label>BGMの曲</label>${musicList()}</div>
         <div class="field"><label for="se">効果音 <span id="seVal">${st.se}</span></label>
           <input type="range" id="se" min="0" max="100" step="5" value="${st.se}">
         </div>
@@ -11660,15 +11968,18 @@ const App = (() => {
           <span>振動する（Androidのスマホのみ）</span>
           <input type="checkbox" id="vib" ${st.vibrate ? 'checked' : ''}>
         </label>` : ''}
-      </div>
-      <div class="sheet">
-        <h3>アプリとして使う</h3>
-        ${installBox()}
-      </div>
+        <div class="field set-music"><label>BGMの曲</label>${musicList()}</div>
+      </div>`,
+      account: `
       <div class="sheet">
         <h3>アカウント</h3>
         ${loginBox()}
       </div>
+      <div class="sheet">
+        <h3>アプリとして使う</h3>
+        ${installBox()}
+      </div>`,
+      other: `
       <div class="sheet">
         <h3>友達に教える</h3>
         <p class="hint" style="margin-top:0">SNSでこのゲームを共有できます。</p>
@@ -11682,24 +11993,32 @@ const App = (() => {
       <div class="sheet">
         <h3>このゲームについて</h3>
         <p>BONはゲーム内だけで使うコインです。現金への交換や購入はできません。</p>
-      </div>`);
+      </div>`,
+    };
+    screen('設定', `
+      <div class="seg set-tabs" role="tablist" aria-label="設定の種類">${TABS.map(([k, l]) =>
+        `<button role="tab" data-stab="${k}" aria-selected="${k === settingsTab}" class="${k === settingsTab ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="fit-panel set-panel" role="tabpanel">${panes[settingsTab]}</div>`, menu, 'settings:' + settingsTab);
+    app.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => { if (b.dataset.stab === settingsTab) return; Sound.tap(); settings(b.dataset.stab); });
+    const $ = id => app.querySelector('#' + id);
     const bind = (id, key) => {
-      const el = app.querySelector('#' + id);
-      el.oninput = () => { app.querySelector('#' + id + 'Val').textContent = el.value; Save.setSetting(key, Number(el.value)); };
+      const el = $(id);
+      if (!el) return;
+      el.oninput = () => { $(id + 'Val').textContent = el.value; Save.setSetting(key, Number(el.value)); };
       el.onchange = () => Sound.chip();
     };
     bind('bgm', 'bgm'); bind('se', 'se');
-    app.querySelector('#bgm').addEventListener('input', () => Bgm.refreshVolume());
-    const vb = app.querySelector('#vib');
+    if ($('bgm')) $('bgm').addEventListener('input', () => Bgm.refreshVolume());
+    const vb = $('vib');
     if (vb) vb.onchange = e => Save.setSetting('vibrate', e.target.checked);
     // SNSで共有：スマホ標準の共有画面（LINE・X・Discordなど好きなアプリを選べる）。使えないブラウザではリンクをコピー
-    app.querySelector('#shareBtn').onclick = () => {
+    if ($('shareBtn')) $('shareBtn').onclick = () => {
       Sound.tap();
       const data = { title: 'BON! CASINO party', text: SHARE_TEXT, url: SHARE_URL };
       if (navigator.share && (!navigator.canShare || navigator.canShare(data))) navigator.share(data).catch(() => {});
       else copy(SHARE_TEXT + '\n' + SHARE_URL, '共有する文章とリンクをコピーしました');
     };
-    const fs = app.querySelector('#fullSw');
+    const fs = $('fullSw');
     if (fs) fs.onchange = e => {
       Save.setSetting('fullscreen', e.target.checked);
       if (e.target.checked) goFull(); else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
@@ -11817,10 +12136,81 @@ const App = (() => {
     if (last.startsWith('game:')) return openGame(last.slice(5));
     ({ menu, solo, settings })[last] ? ({ menu, solo, settings })[last]() : menu();
   }
+
+  // ---------- スマホ（縦向き）では、どの画面もスクロールなしで1画面に収める ----------
+  // 各画面の「主役」（台・テーブル・盤など）を探して残りの高さいっぱいに広げ、
+  // それでも中身が入りきらないときは主役ごと縮小（zoom）して、文字や絵が切れないようにする。
+  const Fit = (() => {
+    const MQ = matchMedia('(max-width: 759px) and (min-height: 460px)');
+    // 画面ごとの主役（上から順に探して、最初に見つかったもの）
+    const STAGES = ['#rmTable', '.table', '.cc-table', '.pc-machine', '.rt-wheel-box', '.kb-stage', '.pc-rates', '.game-grid', '.fit-panel', '.fin', '.sheet:has(.member-list)', '.sheet:has(.room-games)', '.room-rank'];
+    const MIN = 0.5;
+    let on = false, queued = false;
+    // キーボードが出ても画面全体が押しつぶされないよう、見えている範囲（visualViewport）ではなく innerHeight を使う
+    const setVh = () => document.documentElement.style.setProperty('--vh', innerHeight + 'px');
+    function stageOf() {
+      for (const sel of STAGES) {
+        const el = app.querySelector(sel);
+        if (el && el.offsetParent !== null) return el;
+      }
+      return null;
+    }
+    function run() {
+      queued = false;
+      const want = MQ.matches;
+      if (want !== on) { on = want; document.body.classList.toggle('fit', on); }
+      if (!on) { app.querySelectorAll('.fit-stage').forEach(el => { el.classList.remove('fit-stage', 'fit-zoomed'); el.style.zoom = ''; el.style.width = ''; }); app.classList.remove('fit-scroll'); return; }
+      setVh();
+      document.documentElement.style.setProperty('--app-top', app.getBoundingClientRect().top + 'px');
+      const st = stageOf();
+      app.querySelectorAll('.fit-stage').forEach(el => { if (el !== st) { el.classList.remove('fit-stage', 'fit-zoomed', 'fit-overflow'); el.style.zoom = ''; el.style.width = ''; } });
+      // 主役が入れ子（ルームのゲーム画面など）のときは、その親たちも縦に伸び縮みさせる
+      app.querySelectorAll('.fit-path').forEach(el => el.classList.remove('fit-path'));
+      if (st) {
+        for (let p = st.parentElement; p && p !== app; p = p.parentElement) p.classList.add('fit-path');
+        st.classList.add('fit-stage');
+        if (!st.classList.contains('fit-panel')) {
+          st.style.zoom = ''; st.style.width = ''; st.classList.remove('fit-zoomed', 'fit-overflow');
+          const cs = getComputedStyle(st);
+          const w0 = st.clientWidth, h0 = st.clientHeight;
+          const natH = Math.max(st.scrollHeight, parseFloat(cs.getPropertyValue('--fit-h')) || 0);
+          // 幅は、はっきり指定した台（--fit-w）だけ見る（横スクロールする行などで幅が広く見えても縮めない）
+          const natW = parseFloat(cs.getPropertyValue('--fit-w')) || w0;
+          const z = Math.min(1, h0 / natH, w0 / natW);
+          if (z < 0.995) {
+            // 幅は縮める前と同じに保つ（幅から高さが決まる台でも、ちゃんと小さくなるように）
+            st.style.width = (st.offsetWidth) + 'px';
+            st.classList.add('fit-zoomed');
+            st.style.zoom = Math.max(MIN, Math.floor(z * 1000) / 1000);
+            // これ以上小さくすると読めないときは、ほかのボタンに重ならないよう、その枠の中だけスクロールさせる
+            st.classList.toggle('fit-overflow', z < MIN);
+          }
+        }
+      }
+      // それでも入らないとき（操作ボタンだけで画面が埋まるなど）は、切らずにスクロールできるようにする
+      app.classList.remove('fit-scroll');
+      if (app.scrollHeight > app.clientHeight + 2) app.classList.add('fit-scroll');
+    }
+    const queue = () => { if (!queued) { queued = true; queueMicrotask(run); } };
+    // 画面が描き変わったら測り直す（数字だけの書き換えは無視して、軽くする）
+    new MutationObserver(recs => {
+      for (const r of recs) {
+        for (const n of r.addedNodes) if (n.nodeType === 1) return queue();
+        for (const n of r.removedNodes) if (n.nodeType === 1) return queue();
+      }
+    }).observe(app, { childList: true, subtree: true });
+    addEventListener('resize', queue);
+    if (MQ.addEventListener) MQ.addEventListener('change', queue);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
+    // 画像（アイコン）を読み込んだあとにも測り直す
+    app.addEventListener('load', queue, true);
+    queue();
+    return { refresh: queue, get on() { return on; } };
+  })();
   boot();
   Cloud.init();
 
-  return { toast, menu, solo, screen, avatar, TINTS: TINT.length, esc, ask, loginBox, copy, room, profile, refresh: () => { if (current) current(); } };
+  return { toast, menu, solo, screen, avatar, TINTS: TINT.length, fit: () => Fit.refresh(), esc, ask, loginBox, copy, room, profile, refresh: () => { if (current) current(); } };
 })();
 
 </script>
