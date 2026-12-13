@@ -526,7 +526,7 @@ body.fx-lose main { animation: shake .45s .1s; }
 .result-wrap.out { opacity: 0; transition: opacity .2s; }
 .confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
 .rays {
-  position: absolute; left: 50%; top: 42%; width: 900px; height: 900px; margin: -450px 0 0 -450px;
+  position: fixed; left: 50%; top: 42%; width: 900px; height: 900px; margin: -450px 0 0 -450px;
   background: repeating-conic-gradient(rgba(243,196,75,.22) 0 8deg, transparent 8deg 20deg);
   -webkit-mask: radial-gradient(circle, #000 10%, transparent 60%); mask: radial-gradient(circle, #000 10%, transparent 60%);
   opacity: 0; animation: spin 14s linear infinite; pointer-events: none;
@@ -1181,7 +1181,9 @@ body.has-chat .cc-roll { right: calc(84px + env(safe-area-inset-right)); }
   position: absolute; top: -8px; right: -10px; z-index: 3; font-size: 10px; font-weight: 700; white-space: nowrap;
   background: #fff; color: #111; padding: 2px 7px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.4);
 }
-.pk-seat.top .pk-said { top: auto; bottom: -8px; }
+.pk-info { position: relative; }
+.pk-seat .pk-said { top: -11px; right: -12px; left: auto; bottom: auto; }
+.pk-seat.left .pk-said { right: auto; left: -12px; }
 .pk-said.think { background: #2a3442; color: #cfd6df; }
 .pk-handname { font-size: 10px; font-family: var(--display); color: #111; background: var(--gold); padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
 .pk-bet { display: inline-flex; align-items: center; gap: 4px; font-family: var(--display); font-size: 11px; color: #fff; background: rgba(0,0,0,.45); padding: 1px 8px 1px 3px; border-radius: 999px; }
@@ -1211,8 +1213,6 @@ body.has-chat .cc-roll { right: calc(84px + env(safe-area-inset-right)); }
 .table.pk-table { min-height: 548px; }
 .pk-seat.left, .pk-seat.right { top: 31%; }
 .pk-center { top: 56.5%; }
-.pk-seat.right .pk-said { right: auto; left: -12px; }
-.pk-seat.left .pk-said { right: -12px; }
 .pk-seat.left .pk-bet { right: auto; left: 50%; top: auto; bottom: -24px; transform: translateX(-50%); }
 .pk-seat.right .pk-bet { left: 50%; top: auto; bottom: -24px; transform: translateX(-50%); }
 .pk-controls .btn { font-size: 14px; padding: 12px 6px; }
@@ -2120,6 +2120,33 @@ body.fit .dealing { padding-top: 12px; }
 
 /* --- ブラックジャック・バカラ・チンチロ：台を残りの高さに、操作欄は高さを一定に（台の大きさがコロコロ変わらないように） --- */
 body.fit .table { min-height: 0; padding: 10px 10px 18px; gap: 6px; }
+/* ポーカー（スマホ）：相手3人を上にまとめ、場のカードとポットを真ん中、自分を下に。重ならない固定の配置 */
+body.fit #app .table.pk-table { --fit-h: 462px; --cw: 40px; --ch: 56px; padding: 0; border-radius: 130px / 110px; }
+body.fit .pk-seat.left, body.fit .pk-seat.right, body.fit .pk-seat.top { flex-direction: column-reverse; transform: none; }
+body.fit .pk-seat.top { top: 10px; left: 50%; transform: translateX(-50%); }
+body.fit .pk-seat.left { left: 10px; right: auto; top: 58px; }
+body.fit .pk-seat.right { right: 10px; left: auto; top: 58px; }
+body.fit .pk-seat.left .pk-cards, body.fit .pk-seat.right .pk-cards { --cw: 40px; --ch: 56px; }
+body.fit .pk-info { min-width: 88px; }
+body.fit .pk-seat .pk-bet { position: absolute; top: auto; bottom: -21px; left: 50%; right: auto; transform: translateX(-50%); }
+body.fit .pk-seat.bottom .pk-bet { top: -21px; bottom: auto; }
+body.fit .pk-handname { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: 4px; }
+body.fit .pk-seat.bottom .pk-handname { bottom: auto; top: calc(var(--ch) - 18px); }
+body.fit .pk-center { top: 178px; transform: translateX(-50%); gap: 6px; }
+body.fit .pk-board { --cw: 52px; --ch: 74px; }
+body.fit .pk-street { min-height: 14px; font-size: 11px; }
+body.fit #app > .controls.pk-controls { min-height: 88px; margin-top: 2px; }
+body.fit .pk-controls .pk-hint { font-size: 12px; margin-bottom: 4px; }
+body.fit .pk-log { margin-top: 2px; min-height: 18px; }
+body.fit .pk-session { margin-top: 2px; font-size: 11px; }
+body.fit .pk-raise { padding: 8px 10px; }
+body.fit .pk-raise-amt b { font-size: 20px; }
+body.fit .pk-raise input { margin: 4px 0 6px; }
+body.fit .pk-raise .seg button { padding: 6px 2px; font-size: 12px; }
+body.fit .pk-raise .action-row { margin-top: 6px; }
+body.fit .pk-raise .action-row .btn { padding: 10px 6px; }
+body.fit .pk-result { padding: 4px 10px; }
+body.fit .pk-result b { font-size: 24px; }
 body.fit .zone.dealer { margin-top: 18px; }
 body.fit .zone.player { min-height: calc(var(--ch) + 118px); }
 body.fit .felt-print { padding-block: 0; }
@@ -3116,16 +3143,26 @@ const Cloud = (() => {
   }
 
   // ---------- ログイン ----------
+  // LINE・Instagram・X・Discord などのアプリ内ブラウザ（Googleログインが使えず、保存場所もSafari／Chromeとは別）
+  const UA = navigator.userAgent;
+  const IOS_UA = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+  const inApp = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|Twitter|GSA\/|Discord|TikTok|musical_ly|Bytedance|KAKAOTALK|YJApp|Snapchat|Threads|; wv\)/i.test(UA)
+    || (IOS_UA && !/Safari\//.test(UA) && !navigator.standalone);
+  const isLine = /\bLine\//i.test(UA);
+  // ページ移動式のログインは、Safari・Firefox では保存場所の分離で失敗する（missing initial state）ので使わない
+  const redirectOK = !IOS_UA && !/Firefox|FxiOS/.test(UA) && !(/Safari\//.test(UA) && !/Chrome|Chromium|Android/.test(UA));
   async function signIn() {
     if (state !== 'ready') throw new Error('unavailable');
+    if (inApp) { const e = new Error('in-app'); e.code = 'in-app'; throw e; }
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
       await auth.signInWithPopup(provider);
     } catch (e) {
-      // ポップアップが使えない環境では、ページ移動でログイン
+      // ポップアップが使えない環境では、ページ移動でログイン（使える環境だけ）
       if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(e.code)) {
-        return auth.signInWithRedirect(provider);
+        if (redirectOK) return auth.signInWithRedirect(provider);
+        const e2 = new Error('popup'); e2.code = e.code === 'auth/popup-blocked' ? 'popup-blocked' : 'in-app'; throw e2;
       }
       if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
       throw e;
@@ -3280,6 +3317,7 @@ const Cloud = (() => {
     get user() { return user; },
     get db() { return db; },
     get state() { return state; },
+    get inApp() { return inApp; }, isLine,
     normCode,
   };
 })();
@@ -5423,8 +5461,8 @@ const Poker = (() => {
         <span class="pk-ava">${p.me ? avatarHTML() : p.icon}</span>
         <span class="pk-name">${p.me ? 'あなた' : p.name}${s.dealer === i ? '<i class="pk-btn">D</i>' : ''}</span>
         <b class="pk-stack">${fmt(p.stack)}</b>
+        ${p.said ? `<span class="pk-said ${p.said === '考え中…' ? 'think' : ''}">${p.said}</span>` : ''}
       </div>
-      ${p.said ? `<span class="pk-said ${p.said === '考え中…' ? 'think' : ''}">${p.said}</span>` : ''}
       ${handName}
       ${p.bet ? `<span class="pk-bet"><i></i>${fmt(p.bet)}</span>` : ''}
     </div>`;
@@ -11603,13 +11641,40 @@ const App = (() => {
     if (Cloud.state === 'loading') return '<p class="hint">オンライン機能を読み込み中…</p>';
     if (Cloud.state === 'unavailable') return '<p class="hint">オンライン機能を読み込めませんでした。通信状況を確認してください（プレビュー画面ではログインできません。公開サイトで使えます）</p>';
     if (!u) return `${compact ? '' : '<p>Googleでログインすると、所持金やプロフィールがクラウドに保存され、別の端末でも続きから遊べます。フレンドやランキングも使えるようになります。</p>'}
-      <button class="btn google-btn" data-login style="width:100%"><span class="g-logo" aria-hidden="true">G</span>Googleでログイン</button>`;
+      <button class="btn google-btn" data-login style="width:100%"><span class="g-logo" aria-hidden="true">G</span>Googleでログイン</button>${Cloud.inApp ? '<p class="hint inapp-note">⚠️ LINEなどのアプリ内ブラウザで開いています。ログインは <b>Safari</b>（Androidは <b>Chrome</b>）で開いてからしてね</p>' : ''}`;
     return `<p class="login-as">✅ ログイン中<small>${esc(u.email)}</small></p>${compact ? '' : '<button class="btn ghost" data-logout style="width:100%">ログアウト</button>'}`;
+  }
+  // アプリ内ブラウザなどでログインできないとき：Safari／Chromeで開き直してもらう
+  function openInBrowser(code) {
+    const url = location.href.split('#')[0];
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    const br = ios ? 'Safari' : 'Chrome';
+    const wrap = document.createElement('div');
+    wrap.className = 'modal-wrap';
+    wrap.innerHTML = code === 'popup-blocked'
+      ? `<div class="modal" role="dialog" aria-modal="true"><p><b>ログイン画面が開けませんでした</b></p>
+          <p class="hint">ポップアップがブロックされています。ブラウザの設定でポップアップを許可して、もう一度「Googleでログイン」を押してね。</p>
+          <div class="action-row"><button class="btn" data-a="close">OK</button></div></div>`
+      : `<div class="modal" role="dialog" aria-modal="true"><p><b>${br}で開いてね</b></p>
+          <p class="hint" style="text-align:left">LINE・Instagram・X・Discord などのアプリの中のブラウザでは、Googleログインが使えません。<br>また、アプリ内ブラウザは ${br} とは記録の保存場所が別なので、前にログインしていてもゲストになります。</p>
+          <p class="hint" style="text-align:left">${Cloud.isLine ? '下のボタンで' : `右上・右下のメニュー（<b>…</b> や <b>⋮</b>、共有ボタン）から「<b>${br}で開く</b>」を選ぶか、URLをコピーして`} ${br} で開いてからログインしてね。</p>
+          <div class="action-row" ${Cloud.isLine ? '' : 'style="grid-template-columns:1fr"'}>${Cloud.isLine ? `<button class="btn" data-a="line">${br}で開く</button>` : ''}<button class="btn ${Cloud.isLine ? 'ghost' : ''}" data-a="copy">URLをコピー</button></div>
+          <button class="btn ghost" data-a="close" style="width:100%;margin-top:8px">とじる</button></div>`;
+    document.body.appendChild(wrap);
+    wrap.onclick = e => {
+      const a = e.target.dataset.a;
+      if (a === 'copy') { copy(url, 'URLをコピーしました。' + br + 'に貼り付けて開いてね'); return; }
+      if (a === 'line') { location.href = url + (url.includes('?') ? '&' : '?') + 'openExternalBrowser=1'; return; }
+      if (a === 'close' || e.target === wrap) wrap.remove();
+    };
   }
   document.addEventListener('click', async e => {
     if (e.target.closest('[data-login]')) {
       Sound.tap();
-      try { await Cloud.signIn(); } catch (err) { console.error(err); toast('ログインできませんでした（' + (err.code || err.message) + '）'); }
+      try { await Cloud.signIn(); } catch (err) {
+        if (err.code === 'in-app' || err.code === 'popup-blocked') return openInBrowser(err.code);
+        console.error(err); toast('ログインできませんでした（' + (err.code || err.message) + '）');
+      }
     } else if (e.target.closest('[data-logout]')) {
       ask('ログアウトしますか？ この端末の記録はゲストとして残ります。', 'ログアウト', async () => { await Cloud.signOut(); toast('ログアウトしました'); });
     }
