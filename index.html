@@ -2102,7 +2102,7 @@ body.fit #app .fit-stage.fit-zoomed { align-self: center; margin-inline: auto; m
 body.fit #app.fit-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
 body.fit #app .fit-panel { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 /* タイトル画面 */
-body.fit main.title-screen { min-height: 0; height: 100%; }
+body.fit main.title-screen { min-height: 0; height: 100%; justify-content: center; align-items: center; }
 
 /* 見出し・操作まわりを詰める */
 body.fit .game-head, body.fit .page-head { margin-bottom: 6px; min-height: 34px; }
@@ -2121,18 +2121,22 @@ body.fit .dealing { padding-top: 12px; }
 /* --- ブラックジャック・バカラ・チンチロ：台を残りの高さに、操作欄は高さを一定に（台の大きさがコロコロ変わらないように） --- */
 body.fit .table { min-height: 0; padding: 10px 10px 18px; gap: 6px; }
 /* ポーカー（スマホ）：相手3人を上にまとめ、場のカードとポットを真ん中、自分を下に。重ならない固定の配置 */
-body.fit #app .table.pk-table { --fit-h: 462px; --cw: 40px; --ch: 56px; padding: 0; border-radius: 130px / 110px; }
+body.fit #app .table.pk-table { --fit-h: 472px; --cw: 40px; --ch: 56px; padding: 0; border-radius: 130px / 110px; }
 body.fit .pk-seat.left, body.fit .pk-seat.right, body.fit .pk-seat.top { flex-direction: column-reverse; transform: none; }
-body.fit .pk-seat.top { top: 10px; left: 50%; transform: translateX(-50%); }
-body.fit .pk-seat.left { left: 10px; right: auto; top: 58px; }
-body.fit .pk-seat.right { right: 10px; left: auto; top: 58px; }
+body.fit .pk-seat.top { top: 24px; left: 50%; transform: translateX(-50%); }
+body.fit .pk-seat.left { left: 20px; right: auto; top: 66px; }
+body.fit .pk-seat.right { right: 20px; left: auto; top: 66px; }
+/* 吹き出しはテーブルの内側の角に出す（縁で切れないように） */
+body.fit .pk-seat.left .pk-said { left: auto; right: -12px; }
+body.fit .pk-seat.right .pk-said { right: auto; left: -12px; }
+body.fit .pk-seat.bottom { bottom: 16px; }
 body.fit .pk-seat.left .pk-cards, body.fit .pk-seat.right .pk-cards { --cw: 40px; --ch: 56px; }
 body.fit .pk-info { min-width: 88px; }
 body.fit .pk-seat .pk-bet { position: absolute; top: auto; bottom: -21px; left: 50%; right: auto; transform: translateX(-50%); }
 body.fit .pk-seat.bottom .pk-bet { top: -21px; bottom: auto; }
 body.fit .pk-handname { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: 4px; }
 body.fit .pk-seat.bottom .pk-handname { bottom: auto; top: calc(var(--ch) - 18px); }
-body.fit .pk-center { top: 178px; transform: translateX(-50%); gap: 6px; }
+body.fit .pk-center { top: 190px; transform: translateX(-50%); gap: 6px; }
 body.fit .pk-board { --cw: 52px; --ch: 74px; }
 body.fit .pk-street { min-height: 14px; font-size: 11px; }
 body.fit #app > .controls.pk-controls { min-height: 88px; margin-top: 2px; }
@@ -2366,10 +2370,10 @@ body.fit .profile-top .avatar { width: 54px !important; height: 54px !important;
 body.fit .profile-name b { font-size: 17px; }
 body.fit .profile-name small { margin-top: 2px; }
 body.fit .sheet.profile .titles { margin: 8px 0; }
-body.fit .sheet.profile .kv { grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+body.fit .sheet.profile .kv { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 8px; }
 body.fit .sheet.profile .kv div { padding: 6px 7px; }
-body.fit .sheet.profile .kv dt { font-size: 9.5px; white-space: nowrap; }
-body.fit .sheet.profile .kv dd { font-size: 12px; white-space: nowrap; }
+body.fit .sheet.profile .kv dt { font-size: 9.5px; line-height: 1.2; }
+body.fit .sheet.profile .kv dd { font-size: 12px; line-height: 1.15; overflow-wrap: anywhere; }
 body.fit .sheet.profile .room-stats h4 { margin: 0 0 4px; }
 body.fit .sheet.profile .btn { padding-block: 9px; }
 body.fit .friends-sheet { margin-top: 8px; }
